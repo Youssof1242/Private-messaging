@@ -220,8 +220,9 @@ export function registerChatHandlers(io: Server, socket: Socket, profile: Profil
     cb?.({ ok: true });
   });
 
-  socket.on('session:list', (_data, cb) => {
-    cb?.({ sessions: getSessionsForUser(me) });
+  socket.on('session:list', (data, cb) => {
+    const fn = typeof cb === 'function' ? cb : typeof data === 'function' ? data : undefined;
+    fn?.({ sessions: getSessionsForUser(me) });
   });
 
   // ---------- Messaging ----------

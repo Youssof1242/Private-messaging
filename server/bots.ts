@@ -174,7 +174,7 @@ export async function startDemoBot(port: number) {
 
   socket.on('connect', () => {
     console.log(`[bot] ${username} online (id ${botId})`);
-    socket.emit('session:list', (res: { sessions: { sessionId: string; peerEphPub: string; salt: string }[] }) => {
+    socket.emit('session:list', {}, (res: { sessions: { sessionId: string; peerEphPub: string; salt: string }[] }) => {
       for (const s of res.sessions ?? []) {
         const entry = state.ephKeys[s.sessionId];
         if (!entry) continue; // bot restarted with no key — peer must re-offer
@@ -199,13 +199,22 @@ export async function startDemoBot(port: number) {
     socket.emit('message:ack', { ids: [msg.id] });
     socket.emit('message:read', { peerId: msg.senderId, ids: [msg.id] });
 
-    socket.emit('session:list', (res: { sessions: { sessionId: string; peerId: string }[] }) => {
+    socket.emit('session:list', {}, (res: { sessions: { sessionId: string; peerId: string }[] }) => {
       const session = (res.sessions ?? []).find((s) => s.peerId === msg.senderId);
-      if (!session) return;
+      if (!session) {
+        console.error(`[bot] no session found for ${msg.senderId}; have:`, (res.sessions ?? []).map((s) => s.peerId));
+        return;
+      }
       const entry = state.ephKeys[session.sessionId];
-      if (!entry) return;
+      if (!entry) {
+        console.error(`[bot] no eph key for session ${session.sessionId}`);
+        return;
+      }
       const plain = aesGcmDecrypt(Buffer.from(entry.key, 'base64'), msg.nonce, msg.ciphertext);
-      if (!plain) return;
+      if (!plain) {
+        console.error('[bot] decrypt failed for message', msg.id);
+        return;
+      }
       const text = plain.toString('utf8');
       console.log(`[bot] message from ${msg.senderId}: ${text.slice(0, 80)}`);
 
