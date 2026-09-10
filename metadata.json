@@ -1,5 +1,5 @@
 {
-  "name": "SatLink Messenger",
-  "description": "A simulated satellite messaging application optimized for mobile devices.",
+  "name": "Cipher — Private Messenger",
+  "description": "End-to-end encrypted private messaging for Android: real-time chat, delivery & read receipts, presence, disappearing messages, and verified device-to-device key exchange (PWA + native APK via Capacitor).",
   "requestFramePermissions": []
 }
